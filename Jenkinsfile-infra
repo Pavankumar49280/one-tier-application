@@ -60,7 +60,7 @@ pipeline {
                 returnStdout: true
             ).trim()
 
-            build job: 'one-tier-app-deployment',
+            build job: 'one-tier-application-deployment',
                 parameters: [
                     string(name: 'ECR_REPOSITORY_URL', value: ecrUrl),
                     string(name: 'IMAGE_VERSION', value: 'v1')
