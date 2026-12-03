@@ -23,5 +23,19 @@ pipeline {
                 }
             }
     }
+        stage ("validate") {
+        steps {
+            dir ('terraform') {
+                bat 'terraform validate'
+            }
+        }
+    }
+        stage ('plan') {
+            steps {
+                dir('terraform') {
+                    bat 'terraform plan -input=false -out=tfplan'
+                }
+            }
+        }
 }
 }
