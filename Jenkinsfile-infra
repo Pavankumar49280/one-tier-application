@@ -33,7 +33,9 @@ pipeline {
         stage ('plan') {
             steps {
                 dir('terraform') {
-                    bat 'terraform plan -input=false -out=tfplan'
+                    withCredentials([file(CredentialIds: 'terraform-tfvars', variable: 'TFVARS_FILE')]) {
+                    bat 'terraform plan -input=false -var-file = %TFVARS_FILE% -out=tfplan'
+                    }
                 }
             }
         }
