@@ -23,7 +23,7 @@ resource "aws_eks_node_group" "one_tier_node_group" {
   node_role_arn   = aws_iam_role.ec2_node_role.arn
   subnet_ids      = [aws_subnet.mysubnet.id, aws_subnet.my_subnet2.id]
 
-  instance_types = ["t2.micro"]
+  instance_types = ["t3.micro"]
   scaling_config {
     desired_size = 1
     max_size     = 2
