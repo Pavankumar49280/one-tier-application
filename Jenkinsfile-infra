@@ -39,6 +39,12 @@ pipeline {
                 }
             }
     }
+        stage("Approval"){
+            steps {
+                input message: "Please review and approve",
+                message: "ok"
+            }
+        }
         stage('Apply') {
             steps {
                 dir ('terraform') {
@@ -46,5 +52,21 @@ pipeline {
                 }
             }
         }
+        stage('Trigger Pipeline 2') {
+        steps {
+        script {
+            def ecrUrl = bat(
+                script: '@terraform -chdir=terraform output -raw myecr',
+                returnStdout: true
+            ).trim()
+
+            build job: 'one-tier-app-deployment',
+                parameters: [
+                    string(name: 'ECR_REPOSITORY_URL', value: ecrUrl),
+                    string(name: 'IMAGE_VERSION', value: 'v1')
+                ]
+        }
+    }
+}
 }
 }
