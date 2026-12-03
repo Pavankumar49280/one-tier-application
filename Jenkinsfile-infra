@@ -16,10 +16,12 @@ pipeline {
                 checkout scm
             }
         }
-        stage("Init") {
-            dir('terraform') {
-                bat 'terraform init -input=false '
+        stage ("Init") {
+            steps {
+                dir ('terraform') {
+                    bat 'terraform init -input=false'
                 }
             }
     }
+}
 }
