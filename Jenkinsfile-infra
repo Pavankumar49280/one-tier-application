@@ -38,6 +38,13 @@ pipeline {
                     }
                 }
             }
+    }
+        stage('Apply') {
+            steps {
+                dir ('terraform') {
+                    bat 'terraform apply -input=false tfplan'
+                }
+            }
         }
 }
 }

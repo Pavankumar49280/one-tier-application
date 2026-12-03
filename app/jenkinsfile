@@ -1,0 +1,61 @@
+pipeline {
+    agent any 
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        skipDefaultCheckout(true)
+    }
+    environment {
+        AWS_CREDENTIALS = credentials('aws-credentials')
+        AWS_ACCESS_KEY_ID = "${AWS_CREDENTIALS_USR}"
+        AWS_SECRET_ACCESS_KEY = "${AWS_CREDENTIALS_PSW}"
+        AWS_REGION = "us-east-2"
+        AWS_DEFAULT_REGION = "us-east-2"
+    }
+    stages {
+    stage("Code") {
+        steps {
+        checkout scm
+        }
+    }
+    stage("Build") {
+        steps {
+        dir ('app') {
+        bat 'docker build -t %ECR_REPOSITORY_URL%:%IMAGE_VERSION% .'
+        }
+        }
+    }
+    stage("ECR PUSH") {
+        steps {
+            script {
+                docker.withRegistry("https://${params.ECR_REPOSITORY_URL.split('/')[0]}","ecr:${AWS_REGION}:aws-ecr-credentials"){
+                bat ('docker push %ECR_REPOSITORY_URL%:%IMAGE_VERSION%')
+                }
+            }
+        }
+    }
+    stage("Kubectl config") {
+        steps {
+            bat "aws eks update-kubeconfig --region %AWS_REGION% --name one-tier-eks"
+        }
+    }
+    stage("Deploy") {
+    steps {
+        dir ('kubernetes') {
+        bat 'python update_image.py'
+        bat 'kubectl apply -f deployment_rendered.yml'
+        bat 'kubectl apply -f service.yml'
+       }
+    }
+}
+    stage("Verify") {
+    steps {
+        dir ('kubernetes') {
+        bat 'kubectl rollout status deployment/my-app --timeout=180s'
+        bat 'kubectl get pods'
+        bat 'kubectl get services'
+    }
+    }
+}
+    }
+}
