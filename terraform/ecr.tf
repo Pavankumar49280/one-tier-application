@@ -4,5 +4,4 @@ resource "aws_ecr_repository" "myrepo" {
   }
   name                 = "myrepo"
   image_tag_mutability = "MUTABLE"
-
 }
