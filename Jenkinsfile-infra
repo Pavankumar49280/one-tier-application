@@ -42,7 +42,7 @@ pipeline {
         stage("Approval"){
             steps {
                 input message: "Please review and approve",
-                of: "Please proceed"
+                ok: "Please proceed"
             }
         }
         stage('Apply') {
