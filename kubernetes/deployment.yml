@@ -18,3 +18,10 @@ spec:
           image: REPLACE_WITH_ECR_IMAGE
           ports:
             - containerPort: 5000
+          resources:
+            limits:
+              cpu: "128m"
+              memory: "256Mi"
+            requests:
+              cpu: "64m"
+              memory: "128Mi"

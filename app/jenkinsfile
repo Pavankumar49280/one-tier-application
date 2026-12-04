@@ -25,6 +25,13 @@ pipeline {
         }
         }
     }
+    stage("Image-Scan") {
+        steps {
+            dir ('app') {
+                bat 'trivy image --exit-code 1 --severity HIGH,CRITICAL %ECR_REPOSITORY_URL%:%IMAGE_VERSION%'
+            }
+        }
+    }
     stage("ECR PUSH") {
         steps {
             script {
